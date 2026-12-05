@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Analytics Agent · Chợ Việt Số</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="topbar-title">Data Analytics Agent · Chợ Việt Số</h1>
+    <div class="topbar-actions">
+      <span id="userBadge" style="font-size:0.88rem; color:#FDE047; font-weight:600;">Chưa đăng nhập</span>
+      <button id="authOpenBtn" class="btn-yellow" onclick="openAuthModal('login')">🔐 Đăng nhập / Đăng ký</button>
+      <button id="logoutBtn" class="btn-soft" style="display:none;" onclick="logoutUser()">Đăng xuất</button>
+      <button class="btn-soft" onclick="toggleTheme()">🌓 Sáng / Tối</button>
+    </div>
+  </header>
+
+  <div class="layout-wrap">
+    <main>
+      <section id="step-1" class="step-card">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <h2 class="step-title">Nạp dữ liệu</h2>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">CSV</div>
+          <p style="margin:6px 0 12px; font-weight:600;">Kéo thả tệp vào đây hoặc</p>
+          <input type="file" id="csvInput" multiple accept=".csv,.json" style="display:none;" onchange="onFilesSelected()" />
+          <button class="btn-soft" onclick="document.getElementById('csvInput').click()">Chọn tập...</button>
+          <button class="btn-soft" onclick="useSampleData()">Dùng dữ liệu mẫu giả lập</button>
+          <div id="selectedFileLabel" style="margin-top:10px; font-size:0.86rem; color:var(--text-muted);">Đang dùng bộ dữ liệu Chợ Việt Số mặc định</div>
+        </div>
+      </section>
+
+      <section id="step-2" class="step-card">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <h2 class="step-title">Ánh xạ cột và quy ước</h2>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="completedVal">Giá trị "hoàn tất"</label>
+            <input id="completedVal" type="text" value="COMPLETED" />
+          </div>
+          <div class="field">
+            <label for="cancelledVal">Giá trị "hủy"</label>
+            <input id="cancelledVal" type="text" value="CANCELLED" />
+          </div>
+          <div class="field">
+            <label for="costMode">Cột giá vốn là</label>
+            <select id="costMode">
+              <option value="line_cost" selected>tổng giá vốn của dòng</option>
+              <option value="unit_cost">giá vốn đơn vị (unit_cost)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="compareYear">Năm so sánh</label>
+            <input id="compareYear" type="number" value="2025" />
+          </div>
+        </div>
+      </section>
+
+      <section id="step-3" class="step-card">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <h2 class="step-title">Chạy Agent</h2>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <button id="runAgentBtn" class="btn-yellow" onclick="triggerAgent('default')">Chạy Agent</button>
+          <button class="btn-soft" onclick="triggerAgent('replay')">Chạy kèm Replay Batch</button>
+          <span id="agentStatus" style="font-size:0.9rem; font-weight:600; color:var(--text-muted);"></span>
+        </div>
+        <div class="skill-pills">
+          <span class="pill">Skill 1 · Chuẩn bị & chống nhân bản</span>
+          <span class="pill pill-cp">CP1</span>
+          <span class="pill">Skill 2 · EDA</span>
+          <span class="pill pill-cp">CP2</span>
+          <span class="pill">Skill 3 · KPI</span>
+          <span class="pill pill-cp">CP3</span>
+          <span class="pill">Skill 4 · Chẩn đoán</span>
+          <span class="pill pill-cp">CP4</span>
+        </div>
+      </section>
+
+      <section id="step-4" class="step-card">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <h2 class="step-title">Kết quả</h2>
+        </div>
+        <div id="resultEmpty" style="color:var(--text-muted);">Chưa có kết quả.</div>
+        <div id="resultContent" style="display:none;">
+          <div id="reconcileBox" style="font-size:0.92rem; margin-bottom:10px;"></div>
+          <div class="grid-kpi" id="kpiGrid"></div>
+          <div id="breakdownTableWrap"></div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-yellow" onclick="downloadCsv('clean.csv')">Tải clean.csv</button>
+            <button class="btn-soft" onclick="downloadCsv('quarantine.csv')">Tải quarantine.csv</button>
+            <button class="btn-soft" onclick="downloadCsv('duplicates.csv')">Tải duplicates.csv</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="step-5" class="step-card">
+        <div class="step-header">
+          <span class="step-num">5</span>
+          <h2 class="step-title">Phân tích theo bộ dữ liệu chuẩn Chợ Việt Số</h2>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0;">
+          Bộ xử lý chuẩn chạy độc lập với luồng phân tích hiện có. Kết quả cũ, đăng nhập, lưu lịch sử và các biểu đồ hiện tại không bị ghi đè.
+        </p>
+        <div class="dropzone" style="padding:18px;">
+          <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">
+            Nạp bộ CSV (source_A.csv, source_B.csv, units.csv, items.csv, parties.csv, targets.csv, context.csv, events.csv, replay_batch.csv, manifest.json)
+          </div>
+          <input type="file" id="standardBundleInput" multiple accept=".csv,.json" onchange="onBundleSelected()" />
+          <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-yellow" onclick="triggerAgent('upload')">Kiểm tra và phân tích</button>
+            <button class="btn-soft" onclick="triggerAgent('default')">Chạy mẫu văn bản trong thời</button>
+            <button class="btn-soft" onclick="triggerAgent('replay')">Kiểm tra manifest</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="toc-card">
+      <div class="toc-title">MỤC LỤC</div>
+      <a class="toc-link active" href="#step-1" onclick="setActiveToc(this)">1 · Nạp dữ liệu</a>
+      <a class="toc-link" href="#step-2" onclick="setActiveToc(this)">2 · Ánh xạ cột và quy ước</a>
+      <a class="toc-link" href="#step-3" onclick="setActiveToc(this)">3 · Chạy Agent</a>
+      <a class="toc-link" href="#step-4" onclick="setActiveToc(this)">4 · Kết quả</a>
+      <a class="toc-link" href="#step-5" onclick="setActiveToc(this)">5 · Phân tích theo bộ dữ liệu chuẩn Chợ Việt Số</a>
+    </aside>
+  </div>
+
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">Tài khoản Chợ Việt Số</h3>
+        <button class="btn-soft" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="tab-row">
+        <button id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Đăng nhập</button>
+        <button id="tabRegister" class="tab-btn" onclick="switchAuthTab('register')">Đăng ký</button>
+      </div>
+
+      <div id="loginForm">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="loginUser">Tên đăng nhập</label>
+          <input id="loginUser" type="text" placeholder="admin hoặc demo" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="loginPass">Mật khẩu</label>
+          <input id="loginPass" type="password" placeholder="Nhập mật khẩu" />
+        </div>
+        <button class="btn-yellow" style="width:100%;" onclick="submitAuth('login')">Đăng nhập</button>
+        <div style="margin-top:10px; font-size:0.82rem; color:var(--text-muted);">
+          Xem thông tin tài khoản <b>admin</b> và <b>demo</b> trong file <code>README.md</code>.
+        </div>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <div class="field" style="margin-bottom:10px;">
+          <label for="regName">Họ và tên</label>
+          <input id="regName" type="text" placeholder="Nguyễn Văn A" />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="regUser">Tên đăng nhập</label>
+          <input id="regUser" type="text" placeholder="sinhvien01" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="regPass">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input id="regPass" type="password" placeholder="••••••" />
+        </div>
+        <button class="btn-yellow" style="width:100%;" onclick="submitAuth('register')">Tạo tài khoản mới</button>
+      </div>
+
+      <div id="authMsg" style="margin-top:10px; font-size:0.88rem; font-weight:600;"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
