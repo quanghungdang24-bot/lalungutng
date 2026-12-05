@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chợ Việt Số - Data Analytics Agent (Đề 04)</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h2 style="margin:0;">🍋 CHỢ VIỆT SỐ — DATA ANALYTICS AGENT</h2>
+      <small>Hệ thống phân tích đơn hủy & hiệu quả bán hàng trực tuyến (DA301 - Đề 04)</small>
+    </div>
+    <button id="themeToggle" class="btn-outline" style="background:#111827;color:#D9F900;font-weight:700;">
+      🌓 Đổi nền Sáng / Tối
+    </button>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h3>1. Tiếp nhận dữ liệu & Kích hoạt Agent</h3>
+      <p style="color:var(--text-muted);">Chọn các tệp CSV của Đề 04 (<code>source_A.csv</code>, <code>source_B.csv</code>, <code>units.csv</code>, <code>items.csv</code>, <code>parties.csv</code>, <code>targets.csv</code>...) hoặc chạy trực tiếp trên kho dữ liệu có sẵn.</p>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <input type="file" id="csvFiles" multiple accept=".csv" />
+        <button class="btn" onclick="runAgent('default')">▶ Chạy phân tích dữ liệu</button>
+        <button class="btn-outline" onclick="runAgent('upload')">📤 Tải file lên & Chạy</button>
+        <button class="btn-outline" onclick="runAgent('replay')">🔁 Kiểm thử Replay Batch</button>
+      </div>
+      <div id="statusBox" style="margin-top:12px; font-weight:600;"></div>
+    </div>
+
+    <div class="card" id="gateSection" style="display:none;">
+      <h3>2. Đối soát dữ liệu & Chốt kiểm tra</h3>
+      <div id="reconcileSummary"></div>
+    </div>
+
+    <div class="card" id="kpiSection" style="display:none;">
+      <h3>3. Chỉ số KPI Tổng hợp (Năm 2025) & Thống kê EDA</h3>
+      <div class="grid-kpi" id="kpiCards"></div>
+    </div>
+
+    <div class="card" id="diagSection" style="display:none;">
+      <h3>4. Chẩn đoán biến động Quý III vs Quý IV & Xuất báo cáo</h3>
+      <div id="q3q4Table"></div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn" href="/api/download?file=clean.csv" download>⬇ Tải clean.csv</a>
+        <a class="btn-outline" href="/api/download?file=quarantine.csv" download>⬇ Tải quarantine.csv</a>
+        <a class="btn-outline" href="/api/download?file=duplicates.csv" download>⬇ Tải duplicates.csv</a>
+      </div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

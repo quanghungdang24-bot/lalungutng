@@ -1,0 +1,18 @@
+{
+  "project_name": "Chợ Việt Số - Data Analytics Agent",
+  "theme": {
+    "primary": "#D9F900",
+    "light_bg": "#FFFFFF",
+    "dark_bg": "#121417"
+  },
+  "valid_channels": [
+    "APP",
+    "WEB",
+    "SOCIAL"
+  ],
+  "valid_statuses": [
+    "COMPLETED",
+    "CANCELLED",
+    "RETURNED"
+  ]
+}
